@@ -133,10 +133,10 @@ body{margin:0;font-family:"微软雅黑","PingFang SC",system-ui,sans-serif;colo
        <option value="openai">OpenAI</option>
        <option value="custom">自定义 / 代理</option>
      </select></div>
-   <div class="field"><label>接口地址 Base URL</label><input id="fBase" placeholder="https://api.deepseek.com/v1"></div>
-   <div class="field"><label>模型 Model</label><input id="fModel" placeholder="deepseek-chat"></div>
+   <div class="field"><label>接口地址 Base URL</label><input id="fBase" placeholder="https://api.deepseek.com"></div>
+   <div class="field"><label>模型 Model</label><input id="fModel" placeholder="deepseek-v4-flash"></div>
    <div class="field"><label>API 密钥 API Key</label><input id="fKey" type="password" placeholder="sk-..."></div>
-   <div class="mini2">DeepSeek 密钥申请：platform.deepseek.com → API keys。<br>若浏览器报跨域(CORS)错误，请见 README 用 Cloudflare Worker 代理，并把上面的接口地址改为你的代理地址。</div>
+   <div class="mini2">DeepSeek 密钥申请：platform.deepseek.com → API keys。接口地址填 https://api.deepseek.com，模型填 <b>deepseek-v4-flash</b>（快·省，推荐）或 <b>deepseek-v4-pro</b>（更强）。旧模型 deepseek-chat / deepseek-reasoner 已于 2026/07/24 弃用，本页会自动帮你换成 deepseek-v4-flash。<br>若浏览器报跨域(CORS)错误，请见 README 用 Cloudflare Worker 代理，并把上面的接口地址改为你的代理地址。</div>
  </div>
  <div class="mf">
    <button class="btn ghost" data-close>取消</button>
@@ -168,14 +168,19 @@ function pass(r){if(filter==="all")return true;if(filter==="gap"){const s=st(r.i
 
 /* ---------- AI 配置 ---------- */
 const PRESETS={
- deepseek:{base:"https://api.deepseek.com/v1",model:"deepseek-chat"},
+ deepseek:{base:"https://api.deepseek.com",model:"deepseek-v4-flash"},
  zhipu:{base:"https://open.bigmodel.cn/api/paas/v4",model:"glm-4-flash"},
  qwen:{base:"https://dashscope.aliyuncs.com/compatible-mode/v1",model:"qwen-plus"},
  moonshot:{base:"https://api.moonshot.cn/v1",model:"moonshot-v1-8k"},
  openai:{base:"https://api.openai.com/v1",model:"gpt-4o-mini"},
  custom:{base:"",model:""}
 };
-function cfg(){return JSON.parse(localStorage.getItem(CKEY)||'{"base":"https://api.deepseek.com/v1","model":"deepseek-chat","key":"","preset":"deepseek"}')}
+function cfg(){var c=JSON.parse(localStorage.getItem(CKEY)||'{"base":"https://api.deepseek.com","model":"deepseek-v4-flash","key":"","preset":"deepseek"}');
+ var mig=false;
+ if(c.model==="deepseek-chat"||c.model==="deepseek-reasoner"){c.model="deepseek-v4-flash";mig=true;}
+ if(c.base==="https://api.deepseek.com/v1"){c.base="https://api.deepseek.com";mig=true;}
+ if(mig)localStorage.setItem(CKEY,JSON.stringify(c));
+ return c;}
 function openSettings(){const c=cfg();
  document.getElementById("preset").value=c.preset||"deepseek";
  document.getElementById("fBase").value=c.base||""; document.getElementById("fModel").value=c.model||"";
